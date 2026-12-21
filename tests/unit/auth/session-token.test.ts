@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SESSION_DURATION_SECONDS,
   createSessionToken,
@@ -11,8 +11,22 @@ const otherSecret = getSessionSecret("another-test-secret-that-is-32-characters!
 const now = new Date("2026-12-21T12:00:00.000Z");
 
 describe("getSessionSecret", () => {
-  it.each([undefined, "", "too-short"])("rejects a missing or short secret (%s)", (value) => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each(["", "too-short"])("rejects a short secret (%j)", (value) => {
     expect(() => getSessionSecret(value)).toThrow(/AUTH_SECRET/);
+  });
+
+  it("reads AUTH_SECRET from the environment by default", () => {
+    vi.stubEnv("AUTH_SECRET", undefined);
+    expect(() => getSessionSecret()).toThrow(/AUTH_SECRET must be set/);
+
+    vi.stubEnv("AUTH_SECRET", "an-environment-secret-of-32-or-more-chars");
+    expect(getSessionSecret()).toEqual(
+      new TextEncoder().encode("an-environment-secret-of-32-or-more-chars"),
+    );
   });
 });
 
