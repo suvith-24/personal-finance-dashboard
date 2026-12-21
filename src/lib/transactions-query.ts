@@ -1,11 +1,36 @@
-import { addDays, addMonths, formatDateOnly, startOfMonth } from "@/lib/dates";
+import {
+  addDays,
+  addMonths,
+  formatDateOnly,
+  monthRange,
+  startOfMonth,
+  type MonthKey,
+} from "@/lib/dates";
 import {
   DEFAULT_PAGE_SIZE,
   type SortField,
   type TransactionFilters,
+  type TransactionTypeValue,
 } from "@/lib/validations/transaction";
 
 export const TRANSACTIONS_PATH = "/transactions";
+
+/**
+ * Link to the transactions of one month, optionally narrowed to a type and a
+ * category. The list's date filter takes an inclusive end date.
+ */
+export function monthTransactionsHref(
+  month: MonthKey,
+  { type, category }: { type?: TransactionTypeValue; category?: string } = {},
+): string {
+  const { start, end } = monthRange(month);
+  const params = new URLSearchParams();
+  if (type) params.set("type", type);
+  if (category) params.set("category", category);
+  params.set("from", formatDateOnly(start));
+  params.set("to", formatDateOnly(addDays(end, -1)));
+  return `${TRANSACTIONS_PATH}?${params.toString()}`;
+}
 
 /**
  * Serializes filters into a query string, omitting default values so URLs stay

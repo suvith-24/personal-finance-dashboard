@@ -4,18 +4,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TransactionFormDialog } from "@/components/transactions/transaction-form-dialog";
 import { TransactionsProvider } from "@/components/transactions/transactions-context";
 import { Button } from "@/components/ui/button";
+import { type BudgetAlert } from "@/lib/budgets";
 import { type FormState } from "@/lib/form-state";
 import { type CategoryOption, type TransactionListItem } from "@/types/finance";
 
-const createTransactionAction = vi.fn<(data: FormData) => Promise<FormState>>();
-const updateTransactionAction = vi.fn<(id: string, data: FormData) => Promise<FormState>>();
+type ActionResult = FormState & { budgetAlert?: BudgetAlert };
+const createTransactionAction = vi.fn<(data: FormData) => Promise<ActionResult>>();
+const updateTransactionAction = vi.fn<(id: string, data: FormData) => Promise<ActionResult>>();
 const toastSuccess = vi.fn();
+const toastWarning = vi.fn();
+const toastError = vi.fn();
+const push = vi.fn();
 
 vi.mock("@/server/actions/transaction.actions", () => ({
   createTransactionAction: (data: FormData) => createTransactionAction(data),
   updateTransactionAction: (id: string, data: FormData) => updateTransactionAction(id, data),
 }));
-vi.mock("sonner", () => ({ toast: { success: (message: string) => toastSuccess(message) } }));
+vi.mock("sonner", () => ({
+  toast: {
+    success: (message: string) => toastSuccess(message),
+    warning: (...args: unknown[]) => toastWarning(...args),
+    error: (...args: unknown[]) => toastError(...args),
+  },
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
@@ -120,6 +132,42 @@ describe("TransactionFormDialog", () => {
     expect(submitted.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(toastSuccess).toHaveBeenCalledWith("Transaction added.");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("warns when the new expense pushes a budget past its alert level", async () => {
+    createTransactionAction.mockResolvedValue({
+      status: "success",
+      message: "Transaction added.",
+      budgetAlert: {
+        level: "warning",
+        categoryName: "Groceries",
+        spentCents: 50_127,
+        limitCents: 60_000,
+        month: "2000-01",
+      },
+    });
+    const user = userEvent.setup();
+    renderDialog();
+    const dialog = await openDialog(user);
+
+    await user.type(within(dialog).getByLabelText("Amount"), "200");
+    await user.selectOptions(within(dialog).getByLabelText("Category"), "c_food");
+    await user.type(within(dialog).getByLabelText("Description"), "Big shop");
+    await user.click(within(dialog).getByRole("button", { name: "Add transaction" }));
+
+    expect(toastSuccess).toHaveBeenCalledWith("Transaction added.");
+    expect(toastWarning).toHaveBeenCalledWith(
+      "Groceries budget is 83% used",
+      expect.objectContaining({
+        description: "$501.27 spent of $600.00 in January 2000.",
+        action: expect.objectContaining({ label: "View budgets" }),
+      }),
+    );
+    expect(toastError).not.toHaveBeenCalled();
+
+    const { action } = toastWarning.mock.calls[0]![1] as { action: { onClick: () => void } };
+    action.onClick();
+    expect(push).toHaveBeenCalledWith("/budgets");
   });
 
   it("shows errors returned by the server and stays open", async () => {

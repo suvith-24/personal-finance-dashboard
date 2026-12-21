@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   $queryRaw: vi.fn(),
+  budget: { findMany: vi.fn() },
   category: { findMany: vi.fn() },
   transaction: { groupBy: vi.fn(), findMany: vi.fn() },
 }));
@@ -23,6 +24,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   db.category.findMany.mockResolvedValue(categories);
   db.transaction.findMany.mockResolvedValue([]);
+  db.budget.findMany.mockResolvedValue([]);
   db.$queryRaw.mockResolvedValue([
     { month: "2026-11", type: "INCOME", total: 500000n, count: 2 },
     { month: "2026-11", type: "EXPENSE", total: 300000n, count: 20 },

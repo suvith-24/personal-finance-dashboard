@@ -4,15 +4,16 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { type MonthNavigation } from "@/lib/analytics";
 
 const NavigationContext = createContext<((month: string | null) => void) | null>(null);
 
 /**
- * Wraps the dashboard content. Changing the month keeps the current figures
- * on screen, dimmed, until the new ones arrive (no skeleton flash or layout
- * jump).
+ * Wraps the content of a month-scoped page. Changing the month keeps the
+ * current figures on screen, dimmed, until the new ones arrive, so there is
+ * no skeleton flash or layout jump.
  */
-export function DashboardFrame({ children }: { children: ReactNode }) {
+export function MonthFrame({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -35,18 +36,15 @@ export function DashboardFrame({ children }: { children: ReactNode }) {
   );
 }
 
-type MonthPickerProps = {
-  label: string;
-  previousMonth: string;
-  /** `null` when the selected month is the current one. */
-  nextMonth: string | null;
-  isCurrentMonth: boolean;
-};
-
-/** The dashboard's filter row: one control that scopes every figure below it. */
-export function MonthPicker({ label, previousMonth, nextMonth, isCurrentMonth }: MonthPickerProps) {
+/** One control that scopes every figure below it to a month. */
+export function MonthPicker({
+  label,
+  previousMonth,
+  nextMonth,
+  isCurrentMonth,
+}: Omit<MonthNavigation, "month">) {
   const navigate = use(NavigationContext);
-  if (!navigate) throw new Error("MonthPicker must be used inside <DashboardFrame>.");
+  if (!navigate) throw new Error("MonthPicker must be used inside <MonthFrame>.");
 
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Month">
@@ -54,7 +52,8 @@ export function MonthPicker({ label, previousMonth, nextMonth, isCurrentMonth }:
         variant="outline"
         size="icon-sm"
         aria-label="Previous month"
-        onClick={() => navigate(previousMonth)}
+        disabled={!previousMonth}
+        onClick={() => previousMonth && navigate(previousMonth)}
       >
         <ChevronLeft />
       </Button>

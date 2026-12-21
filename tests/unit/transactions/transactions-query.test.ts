@@ -5,6 +5,7 @@ import {
   getPeriodPresets,
   hasActiveFilters,
   matchPeriodPreset,
+  monthTransactionsHref,
   nextSort,
 } from "@/lib/transactions-query";
 import { parseTransactionFilters } from "@/lib/validations/transaction";
@@ -116,5 +117,17 @@ describe("matchPeriodPreset", () => {
     expect(matchPeriodPreset(presets, "2026-02-01", "2026-02-28")).toBe("last-month");
     expect(matchPeriodPreset(presets, "2026-02-03", "2026-02-28")).toBe("custom");
     expect(matchPeriodPreset(presets, "2026-02-01", undefined)).toBe("custom");
+  });
+});
+
+describe("monthTransactionsHref", () => {
+  it("links to a whole month with an inclusive end date", () => {
+    expect(monthTransactionsHref("2026-02")).toBe("/transactions?from=2026-02-01&to=2026-02-28");
+  });
+
+  it("narrows to a type and category", () => {
+    expect(monthTransactionsHref("2026-12", { type: "EXPENSE", category: "c_food" })).toBe(
+      "/transactions?type=EXPENSE&category=c_food&from=2026-12-01&to=2026-12-31",
+    );
   });
 });

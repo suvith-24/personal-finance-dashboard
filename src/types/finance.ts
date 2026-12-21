@@ -86,4 +86,16 @@ export type DashboardData = {
   /** Expense categories of the selected month, largest first, tail folded into "Other". */
   spending: CategorySpending[];
   recent: TransactionListItem[];
+  /** Budgets with their spending in the selected month, most used first. */
+  budgets: BudgetWithSpending[];
+};
+
+export type BudgetWithSpending = {
+  id: string;
+  category: CategoryOption;
+  limitCents: number;
+  alertThreshold: number;
+  /** Expenses in the budget's category during the selected month. */
+  spentCents: number;
+  transactionCount: number;
 };

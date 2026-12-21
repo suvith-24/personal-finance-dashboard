@@ -6,8 +6,9 @@ import {
   getPreviousPeriod,
   netCents,
   niceScale,
+  getMonthNavigation,
   rankCategories,
-  resolveDashboardMonth,
+  resolveMonthParam,
   savingsRate,
 } from "@/lib/analytics";
 import { formatDateOnly, parseDateOnly } from "@/lib/dates";
@@ -137,19 +138,46 @@ describe("niceScale", () => {
   });
 });
 
-describe("resolveDashboardMonth", () => {
+describe("resolveMonthParam", () => {
   const today = day("2026-12-21");
 
   it("defaults to the current month", () => {
-    expect(resolveDashboardMonth(undefined, today)).toBe("2026-12");
-    expect(resolveDashboardMonth("not-a-month", today)).toBe("2026-12");
-    expect(resolveDashboardMonth("2026-13", today)).toBe("2026-12");
+    expect(resolveMonthParam(undefined, today)).toBe("2026-12");
+    expect(resolveMonthParam("not-a-month", today)).toBe("2026-12");
+    expect(resolveMonthParam("2026-13", today)).toBe("2026-12");
   });
 
   it("accepts past months but not future ones", () => {
-    expect(resolveDashboardMonth("2026-03", today)).toBe("2026-03");
-    expect(resolveDashboardMonth("2027-01", today)).toBe("2026-12");
-    expect(resolveDashboardMonth("1999-12", today)).toBe("2026-12");
+    expect(resolveMonthParam("2026-03", today)).toBe("2026-03");
+    expect(resolveMonthParam("2027-01", today)).toBe("2026-12");
+    expect(resolveMonthParam("1999-12", today)).toBe("2026-12");
+  });
+
+  it("uses the first value of a repeated parameter", () => {
+    expect(resolveMonthParam(["2026-05", "2026-06"], today)).toBe("2026-05");
+  });
+});
+
+describe("getMonthNavigation", () => {
+  const today = day("2026-12-21");
+
+  it("links to the neighbouring months", () => {
+    expect(getMonthNavigation("2026-06", today)).toEqual({
+      month: "2026-06",
+      label: "June 2026",
+      previousMonth: "2026-05",
+      nextMonth: "2026-07",
+      isCurrentMonth: false,
+    });
+  });
+
+  it("stops at the current month and at the earliest month", () => {
+    expect(getMonthNavigation("2026-12", today)).toMatchObject({
+      previousMonth: "2026-11",
+      nextMonth: null,
+      isCurrentMonth: true,
+    });
+    expect(getMonthNavigation("2000-01", today).previousMonth).toBeNull();
   });
 });
 

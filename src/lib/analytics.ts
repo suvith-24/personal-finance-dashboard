@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   daysInMonth,
+  formatMonthLabel,
   parseMonthKey,
   toMonthKey,
   type MonthKey,
@@ -154,17 +155,45 @@ function shortMonthName(date: Date, locale = "en-US") {
   return new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(date);
 }
 
+/** The earliest month the month-scoped pages can show. */
+export const FIRST_MONTH: MonthKey = "2000-01";
+
 /**
- * The month the dashboard shows: a valid `YYYY-MM` between January 2000 and
- * the current month, falling back to the current month.
+ * The month a month-scoped page shows, from its `?month=` parameter: a valid
+ * `YYYY-MM` between January 2000 and the current month, falling back to the
+ * current month.
  */
-export function resolveDashboardMonth(value: string | undefined, today: Date): MonthKey {
+export function resolveMonthParam(value: string | string[] | undefined, today: Date): MonthKey {
   const current = toMonthKey(today);
-  if (!value) return current;
-  const parsed = parseMonthKey(value);
-  if (!parsed || parsed.getUTCFullYear() < 2000) return current;
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw) return current;
+  const parsed = parseMonthKey(raw);
+  if (!parsed) return current;
   const month = toMonthKey(parsed);
-  return month > current ? current : month;
+  return month < FIRST_MONTH || month > current ? current : month;
+}
+
+export type MonthNavigation = {
+  month: MonthKey;
+  label: string;
+  /** `null` at the earliest supported month. */
+  previousMonth: MonthKey | null;
+  /** `null` for the current month: there is no data in the future to show. */
+  nextMonth: MonthKey | null;
+  isCurrentMonth: boolean;
+};
+
+export function getMonthNavigation(month: MonthKey, today: Date): MonthNavigation {
+  const start = parseMonthKey(month);
+  if (!start) throw new RangeError(`Invalid month key: ${month}`);
+  const current = toMonthKey(today);
+  return {
+    month,
+    label: formatMonthLabel(month, "long"),
+    previousMonth: month > FIRST_MONTH ? toMonthKey(addMonths(start, -1)) : null,
+    nextMonth: month < current ? toMonthKey(addMonths(start, 1)) : null,
+    isCurrentMonth: month === current,
+  };
 }
 
 /**

@@ -3,18 +3,19 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
 import { IncomeExpenseChart, IncomeExpenseTable } from "@/components/charts/income-expense-chart";
+import { BudgetSummaryCard } from "@/components/budgets/budget-summary-card";
 import { CategorySpending } from "@/components/dashboard/category-spending";
-import { DashboardFrame, MonthPicker } from "@/components/dashboard/dashboard-frame";
 import { KpiRow } from "@/components/dashboard/kpi-row";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
+import { MonthFrame, MonthPicker } from "@/components/shared/month-navigation";
 import { TransactionFormDialog } from "@/components/transactions/transaction-form-dialog";
 import { TransactionsProvider } from "@/components/transactions/transactions-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { resolveDashboardMonth } from "@/lib/analytics";
-import { addMonths, formatMonthLabel, parseMonthKey, toMonthKey, todayUtc } from "@/lib/dates";
+import { getMonthNavigation, resolveMonthParam } from "@/lib/analytics";
+import { todayUtc } from "@/lib/dates";
 import { getCurrentUser } from "@/server/auth/dal";
 import { listCategoryOptions } from "@/server/services/category.service";
 import { getDashboardData } from "@/server/services/dashboard.service";
@@ -65,23 +66,15 @@ async function DashboardContent({
 }) {
   const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
   const today = todayUtc();
-  const monthParam = Array.isArray(params.month) ? params.month[0] : params.month;
-  const month = resolveDashboardMonth(monthParam, today);
+  const month = resolveMonthParam(params.month, today);
   const data = await getDashboardData(user.id, month, today);
-
-  const monthStart = parseMonthKey(month)!;
-  const currentMonth = toMonthKey(today);
-  const monthLabel = formatMonthLabel(month, "long");
+  const navigation = getMonthNavigation(month, today);
+  const monthLabel = navigation.label;
 
   return (
-    <DashboardFrame>
+    <MonthFrame>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <MonthPicker
-          label={monthLabel}
-          previousMonth={toMonthKey(addMonths(monthStart, -1))}
-          nextMonth={month < currentMonth ? toMonthKey(addMonths(monthStart, 1)) : null}
-          isCurrentMonth={month === currentMonth}
-        />
+        <MonthPicker {...navigation} />
         <p className="text-xs text-muted-foreground">
           {data.partial
             ? `Month to date, compared with ${data.previous.label}`
@@ -120,8 +113,16 @@ async function DashboardContent({
         />
       </div>
 
-      <RecentTransactions items={data.recent} currency={user.currency} />
-    </DashboardFrame>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <RecentTransactions items={data.recent} currency={user.currency} />
+        <BudgetSummaryCard
+          budgets={data.budgets}
+          month={month}
+          monthLabel={monthLabel}
+          currency={user.currency}
+        />
+      </div>
+    </MonthFrame>
   );
 }
 

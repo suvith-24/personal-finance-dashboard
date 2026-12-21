@@ -3,9 +3,8 @@ import Link from "next/link";
 import { CategoryIcon } from "@/components/categories/category-icon";
 import { ChartCard } from "@/components/charts/chart-card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { addDays, formatDateOnly, monthRange } from "@/lib/dates";
 import { formatCurrency } from "@/lib/money";
-import { TRANSACTIONS_PATH } from "@/lib/transactions-query";
+import { monthTransactionsHref } from "@/lib/transactions-query";
 import { cn } from "@/lib/utils";
 import { type CategorySpending as CategorySpendingItem } from "@/types/finance";
 
@@ -37,15 +36,8 @@ export function CategorySpending({
 }: CategorySpendingProps) {
   const total = items.reduce((sum, item) => sum + item.amountCents, 0);
   const max = Math.max(0, ...items.map((item) => item.amountCents));
-  const { start, end } = monthRange(month);
-  const from = formatDateOnly(start);
-  // The transactions filter takes an inclusive end date.
-  const to = formatDateOnly(addDays(end, -1));
-  const hrefFor = (categoryId?: string) => {
-    const params = new URLSearchParams({ type: "EXPENSE", from, to });
-    if (categoryId) params.set("category", categoryId);
-    return `${TRANSACTIONS_PATH}?${params.toString()}`;
-  };
+  const hrefFor = (categoryId?: string) =>
+    monthTransactionsHref(month, { type: "EXPENSE", category: categoryId });
 
   if (items.length === 0) {
     return (

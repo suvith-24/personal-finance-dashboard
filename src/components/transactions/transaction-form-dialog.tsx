@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
+import { showBudgetAlertToast } from "@/components/budgets/budget-alert-toast";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -97,6 +99,7 @@ function TransactionForm({
   onDone: () => void;
 }) {
   const { categories, currency } = useTransactionsContext();
+  const router = useRouter();
   const [type, setType] = useState<TransactionTypeValue>(transaction?.type ?? "EXPENSE");
   const [categoryId, setCategoryId] = useState(transaction?.category.id ?? "");
   const [defaultDate] = useState(() => transaction?.date ?? localToday());
@@ -138,6 +141,9 @@ function TransactionForm({
         : await createTransactionAction(formData);
       if (result.status === "success") {
         toast.success(result.message);
+        if (result.budgetAlert) {
+          showBudgetAlertToast(result.budgetAlert, currency, () => router.push("/budgets"));
+        }
         onDone();
       } else {
         setState(result);

@@ -10,6 +10,7 @@ import {
 import { addMonths, formatDateOnly, lastNMonths, parseMonthKey, type MonthKey } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { type CategorySpending, type DashboardData, type PeriodSummary } from "@/types/finance";
+import { listBudgetsWithSpending } from "./budget.service";
 import { listCategoryOptions } from "./category.service";
 import { listRecentTransactions } from "./transaction.service";
 
@@ -117,12 +118,13 @@ export async function getDashboardData(
   const currentPeriod = getCurrentPeriod(month, today);
   const previousPeriod = getPreviousPeriod(month, today);
 
-  const [monthlyRows, current, previous, spending, recent] = await Promise.all([
+  const [monthlyRows, current, previous, spending, recent, budgets] = await Promise.all([
     getMonthlyRows(userId, trendStart, monthEnd),
     getPeriodSummary(userId, currentPeriod),
     getPeriodSummary(userId, previousPeriod),
     getCategorySpending(userId, monthStart, monthEnd),
     listRecentTransactions(userId, 6),
+    listBudgetsWithSpending(userId, month),
   ]);
 
   return {
@@ -133,5 +135,6 @@ export async function getDashboardData(
     previous,
     spending,
     recent,
+    budgets,
   };
 }
