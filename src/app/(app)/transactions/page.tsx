@@ -1,4 +1,4 @@
-import { Plus, ReceiptText, SearchX } from "lucide-react";
+import { Download, Plus, ReceiptText, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -14,7 +14,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { todayUtc } from "@/lib/dates";
-import { TRANSACTIONS_PATH, getPeriodPresets, hasActiveFilters } from "@/lib/transactions-query";
+import {
+  TRANSACTIONS_PATH,
+  getPeriodPresets,
+  hasActiveFilters,
+  transactionsExportHref,
+} from "@/lib/transactions-query";
 import { parseTransactionFilters } from "@/lib/validations/transaction";
 import { getCurrentUser } from "@/server/auth/dal";
 import { listCategoryOptions } from "@/server/services/category.service";
@@ -111,6 +116,17 @@ async function TransactionsContent({
           )
         ) : (
           <Card className="overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+              <p className="text-sm text-muted-foreground">
+                {filtered ? "Matching transactions" : "All transactions"}
+              </p>
+              <Button variant="outline" size="sm" asChild>
+                <a href={transactionsExportHref(filters)} download>
+                  <Download />
+                  Export CSV
+                </a>
+              </Button>
+            </div>
             <div className="px-4 md:px-0">
               <TransactionsTable
                 items={result.items}

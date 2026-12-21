@@ -57,3 +57,16 @@ export async function requireUserId(): Promise<string> {
   if (!userId) redirect(LOGIN_PATH);
   return userId;
 }
+
+/**
+ * For Route Handlers: the signed-in user, or `null` without redirecting, so a
+ * download link can answer with 401 instead of an HTML login page.
+ */
+export async function getSessionUser(): Promise<CurrentUser | null> {
+  const userId = await getSessionUserId();
+  if (!userId) return null;
+  return db.user.findUnique({
+    where: { id: userId },
+    select: { id: true, name: true, email: true, currency: true },
+  });
+}

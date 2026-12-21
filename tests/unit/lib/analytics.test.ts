@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildMonthlySeries,
+  changeDirection,
+  changeSentiment,
   computeChange,
   getCurrentPeriod,
   getPreviousPeriod,
@@ -10,6 +12,7 @@ import {
   rankCategories,
   resolveMonthParam,
   savingsRate,
+  withSign,
 } from "@/lib/analytics";
 import { formatDateOnly, parseDateOnly } from "@/lib/dates";
 
@@ -218,5 +221,26 @@ describe("getPreviousPeriod", () => {
     const period = getPreviousPeriod("2027-01", day("2027-01-01"));
     expect(range(period)).toEqual(["2026-12-01", "2026-12-02"]);
     expect(period.label).toBe("Dec 1");
+  });
+});
+
+describe("change helpers", () => {
+  it("gives the direction, treating rounding noise as flat", () => {
+    expect(changeDirection(12)).toBe("up");
+    expect(changeDirection(-0.5)).toBe("down");
+    expect(changeDirection(1e-12)).toBe("flat");
+  });
+
+  it("judges a change by whether higher is better", () => {
+    expect(changeSentiment(5, true)).toBe("positive");
+    expect(changeSentiment(5, false)).toBe("negative");
+    expect(changeSentiment(-5, false)).toBe("positive");
+    expect(changeSentiment(0, true)).toBe("neutral");
+  });
+
+  it("signs a figure", () => {
+    expect(withSign("12.4%", 12.4)).toBe("+12.4%");
+    expect(withSign("$80.00", -80)).toBe("-$80.00");
+    expect(withSign("0.0%", 0)).toBe("0.0%");
   });
 });

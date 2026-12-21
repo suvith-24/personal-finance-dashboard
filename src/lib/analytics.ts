@@ -148,6 +148,29 @@ export function niceScale(maxValue: number, targetTicks = 4): { max: number; tic
 
 // --- Periods ---------------------------------------------------------------
 
+export type ChangeDirection = "up" | "down" | "flat";
+export type ChangeSentiment = "positive" | "negative" | "neutral";
+
+const EPSILON = 1e-9;
+
+/** Which way a change goes, treating rounding noise as no change. */
+export function changeDirection(change: number): ChangeDirection {
+  if (Math.abs(change) < EPSILON) return "flat";
+  return change > 0 ? "up" : "down";
+}
+
+/** Whether a change is good news: depends on whether a higher value is better. */
+export function changeSentiment(change: number, higherIsBetter: boolean): ChangeSentiment {
+  if (Math.abs(change) < EPSILON) return "neutral";
+  return change > 0 === higherIsBetter ? "positive" : "negative";
+}
+
+/** Adds the sign of `change` to an unsigned figure, e.g. "12.4%" → "+12.4%". */
+export function withSign(text: string, change: number): string {
+  if (Math.abs(change) < EPSILON) return text;
+  return change > 0 ? `+${text}` : `-${text}`;
+}
+
 /** A half-open date range `[start, end)` with a short label for the UI. */
 export type Period = { start: Date; end: Date; label: string };
 

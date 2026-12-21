@@ -1,14 +1,14 @@
-import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Sparkline } from "@/components/charts/sparkline";
+import { ChangeIndicator } from "@/components/shared/change-indicator";
 import { Card } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { type ChangeDirection, type ChangeSentiment } from "@/lib/analytics";
 
 export type StatDelta = {
   /** Signed, formatted change, e.g. "+12.4%" or "-$320". */
   text: string;
-  direction: "up" | "down" | "flat";
+  direction: ChangeDirection;
   /** Whether this direction is good for the reader (e.g. lower expenses). */
-  sentiment: "positive" | "negative" | "neutral";
+  sentiment: ChangeSentiment;
   /** What the change is measured against, e.g. "vs Nov 1–21". */
   comparison: string;
 };
@@ -22,20 +22,12 @@ type StatTileProps = {
   trend?: (number | null)[];
 };
 
-const deltaIcons = { up: TrendingUp, down: TrendingDown, flat: Minus };
-const sentimentClass = {
-  positive: "text-success",
-  negative: "text-destructive",
-  neutral: "text-muted-foreground",
-};
-
 /**
  * KPI tile: label, value, change against a named period and a 12-month
  * sparkline. The change pairs an arrow and a signed figure with its color, so
  * it never relies on color alone.
  */
 export function StatTile({ label, value, delta, note, trend }: StatTileProps) {
-  const Icon = delta ? deltaIcons[delta.direction] : null;
   return (
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -43,17 +35,9 @@ export function StatTile({ label, value, delta, note, trend }: StatTileProps) {
         {trend ? <Sparkline values={trend} className="w-20" /> : null}
       </div>
       <p className="truncate text-2xl font-semibold tracking-tight">{value}</p>
-      {delta && Icon ? (
+      {delta ? (
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 font-medium",
-              sentimentClass[delta.sentiment],
-            )}
-          >
-            <Icon className="size-3.5" aria-hidden="true" />
-            {delta.text}
-          </span>
+          <ChangeIndicator {...delta} />
           <span className="text-muted-foreground">{delta.comparison}</span>
         </p>
       ) : (

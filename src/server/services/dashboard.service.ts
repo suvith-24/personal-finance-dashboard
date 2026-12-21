@@ -42,7 +42,8 @@ async function getMonthlyRows(userId: string, start: Date, end: Date) {
   }));
 }
 
-async function getPeriodSummary(userId: string, period: Period): Promise<PeriodSummary> {
+/** Income, expense and count totals for a period. */
+export async function getPeriodSummary(userId: string, period: Period): Promise<PeriodSummary> {
   const groups = await db.transaction.groupBy({
     by: ["type"],
     where: { userId, date: { gte: period.start, lt: period.end } },

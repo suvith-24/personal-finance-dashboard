@@ -15,21 +15,35 @@ import {
 
 export const TRANSACTIONS_PATH = "/transactions";
 
-/**
- * Link to the transactions of one month, optionally narrowed to a type and a
- * category. The list's date filter takes an inclusive end date.
- */
-export function monthTransactionsHref(
-  month: MonthKey,
-  { type, category }: { type?: TransactionTypeValue; category?: string } = {},
-): string {
+export const TRANSACTIONS_EXPORT_PATH = "/api/export/transactions";
+export const REPORT_EXPORT_PATH = "/api/export/report";
+
+type MonthFilter = { type?: TransactionTypeValue; category?: string };
+
+function monthQuery(month: MonthKey, { type, category }: MonthFilter): string {
   const { start, end } = monthRange(month);
   const params = new URLSearchParams();
   if (type) params.set("type", type);
   if (category) params.set("category", category);
   params.set("from", formatDateOnly(start));
+  // The list's date filter takes an inclusive end date.
   params.set("to", formatDateOnly(addDays(end, -1)));
-  return `${TRANSACTIONS_PATH}?${params.toString()}`;
+  return params.toString();
+}
+
+/** Link to the transactions of one month, optionally narrowed to a type and a category. */
+export function monthTransactionsHref(month: MonthKey, filter: MonthFilter = {}): string {
+  return `${TRANSACTIONS_PATH}?${monthQuery(month, filter)}`;
+}
+
+/** CSV download of every transaction in one month. */
+export function monthTransactionsExportHref(month: MonthKey): string {
+  return `${TRANSACTIONS_EXPORT_PATH}?${monthQuery(month, {})}`;
+}
+
+/** CSV download of a month's report. */
+export function reportExportHref(month: MonthKey): string {
+  return `${REPORT_EXPORT_PATH}?month=${month}`;
 }
 
 /**
@@ -61,6 +75,14 @@ export function buildTransactionsQuery(
 
   const query = params.toString();
   return query ? `?${query}` : "";
+}
+
+/** CSV download of the transactions matching `filters`, across every page. */
+export function transactionsExportHref(filters: TransactionFilters): string {
+  return (
+    TRANSACTIONS_EXPORT_PATH +
+    buildTransactionsQuery({ ...filters, page: 1, pageSize: DEFAULT_PAGE_SIZE })
+  );
 }
 
 /**

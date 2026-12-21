@@ -99,3 +99,27 @@ export type BudgetWithSpending = {
   spentCents: number;
   transactionCount: number;
 };
+
+export type CategoryReportRow = {
+  category: CategoryOption;
+  amountCents: number;
+  transactionCount: number;
+  /** Share of all income or all expenses in the period, in percent. */
+  share: number;
+  /** The category's monthly budget, for expense categories that have one. */
+  budget: { limitCents: number; alertThreshold: number } | null;
+};
+
+export type MonthlyReport = {
+  month: string;
+  /** Whether the month is still in progress (the report covers month to date). */
+  partial: boolean;
+  current: PeriodSummary;
+  previous: PeriodSummary;
+  /** Days the current and previous periods cover, for daily averages. */
+  days: number;
+  previousDays: number;
+  expenses: CategoryReportRow[];
+  income: CategoryReportRow[];
+  largestExpenses: TransactionListItem[];
+};

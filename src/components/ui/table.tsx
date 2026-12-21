@@ -41,6 +41,17 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   );
 }
 
+/** The first cell of a body row that names it, e.g. a metric or category. */
+export function TableRowHeader({ className, ...props }: ComponentProps<"th">) {
+  return (
+    <th
+      scope="row"
+      className={cn("px-4 py-3 text-left align-middle font-normal", className)}
+      {...props}
+    />
+  );
+}
+
 export function TableCell({ className, ...props }: ComponentProps<"td">) {
   return <td className={cn("px-4 py-3 align-middle", className)} {...props} />;
 }

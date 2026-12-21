@@ -196,3 +196,36 @@ export async function listRecentTransactions(
   });
   return rows.map(toListItem);
 }
+
+/** Upper bound for one export, to keep a single response a reasonable size. */
+export const EXPORT_ROW_LIMIT = 50_000;
+
+/** Every transaction matching the filters, in the list's order, for CSV export. */
+export async function listTransactionsForExport(
+  userId: string,
+  filters: Pick<TransactionFilters, "q" | "type" | "category" | "from" | "to" | "sort" | "order">,
+): Promise<TransactionListItem[]> {
+  const rows = await db.transaction.findMany({
+    where: buildTransactionWhere(userId, filters),
+    select: listSelect,
+    orderBy: buildTransactionOrderBy(filters.sort, filters.order),
+    take: EXPORT_ROW_LIMIT,
+  });
+  return rows.map(toListItem);
+}
+
+/** The largest expenses in `[from, to)`, biggest first. */
+export async function listLargestExpenses(
+  userId: string,
+  from: Date,
+  to: Date,
+  limit = 5,
+): Promise<TransactionListItem[]> {
+  const rows = await db.transaction.findMany({
+    where: { userId, type: "EXPENSE", date: { gte: from, lt: to } },
+    select: listSelect,
+    orderBy: [{ amountCents: "desc" }, { date: "desc" }, { id: "desc" }],
+    take: limit,
+  });
+  return rows.map(toListItem);
+}

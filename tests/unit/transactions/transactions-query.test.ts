@@ -5,8 +5,11 @@ import {
   getPeriodPresets,
   hasActiveFilters,
   matchPeriodPreset,
+  monthTransactionsExportHref,
   monthTransactionsHref,
   nextSort,
+  reportExportHref,
+  transactionsExportHref,
 } from "@/lib/transactions-query";
 import { parseTransactionFilters } from "@/lib/validations/transaction";
 
@@ -129,5 +132,28 @@ describe("monthTransactionsHref", () => {
     expect(monthTransactionsHref("2026-12", { type: "EXPENSE", category: "c_food" })).toBe(
       "/transactions?type=EXPENSE&category=c_food&from=2026-12-01&to=2026-12-31",
     );
+  });
+});
+
+describe("export links", () => {
+  it("exports the filtered list without its page and page size", () => {
+    const filters = parseTransactionFilters({
+      q: "rent",
+      type: "EXPENSE",
+      page: "3",
+      pageSize: "50",
+      sort: "amount",
+    });
+    expect(transactionsExportHref(filters)).toBe(
+      "/api/export/transactions?q=rent&type=EXPENSE&sort=amount",
+    );
+    expect(transactionsExportHref(parseTransactionFilters({}))).toBe("/api/export/transactions");
+  });
+
+  it("exports a month's transactions and report", () => {
+    expect(monthTransactionsExportHref("2026-12")).toBe(
+      "/api/export/transactions?from=2026-12-01&to=2026-12-31",
+    );
+    expect(reportExportHref("2026-12")).toBe("/api/export/report?month=2026-12");
   });
 });
