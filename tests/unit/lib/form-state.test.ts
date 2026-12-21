@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { errorState, formText, validationErrorState } from "@/lib/form-state";
+import {
+  clearFieldError,
+  errorState,
+  formText,
+  initialFormState,
+  validationErrorState,
+  type FormState,
+} from "@/lib/form-state";
 
 describe("validationErrorState", () => {
   it("maps zod issues to field errors and keeps safe values", () => {
@@ -31,5 +38,24 @@ describe("formText", () => {
     expect(formText(data, "name")).toBe("Jamie");
     expect(formText(data, "missing")).toBe("");
     expect(formText(data, "upload")).toBe("");
+  });
+});
+
+describe("clearFieldError", () => {
+  it("removes only the edited field's error", () => {
+    const state: FormState<"name" | "email"> = {
+      status: "error",
+      fieldErrors: { name: ["Required"], email: ["Invalid"] },
+    };
+    expect(clearFieldError(state, "name")).toEqual({
+      status: "error",
+      fieldErrors: { email: ["Invalid"] },
+    });
+  });
+
+  it("returns the same object when there is nothing to clear", () => {
+    const state: FormState<"name"> = { status: "error", fieldErrors: { name: ["Required"] } };
+    expect(clearFieldError(state, "email")).toBe(state);
+    expect(clearFieldError(initialFormState, "name")).toBe(initialFormState);
   });
 });

@@ -39,3 +39,28 @@ export function formText(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
 }
+
+/**
+ * Returns `state` without the error for `field`, so a message disappears as
+ * soon as the user edits the field it belongs to. Returns the same object when
+ * there is nothing to clear, which lets React skip the re-render.
+ */
+export function clearFieldError<TField extends string>(
+  state: FormState<TField>,
+  field: string,
+): FormState<TField> {
+  if (!state.fieldErrors || !(field in state.fieldErrors)) return state;
+  const fieldErrors = { ...state.fieldErrors };
+  delete fieldErrors[field as TField];
+  return { ...state, fieldErrors };
+}
+
+/** Name of the form control that fired a (bubbled) change event, if any. */
+export function fieldNameFromEvent(event: { target: EventTarget | null }): string | null {
+  const target = event.target;
+  return target instanceof HTMLInputElement ||
+    target instanceof HTMLSelectElement ||
+    target instanceof HTMLTextAreaElement
+    ? target.name || null
+    : null;
+}

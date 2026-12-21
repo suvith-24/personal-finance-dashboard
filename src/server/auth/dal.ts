@@ -47,3 +47,13 @@ export async function getSessionUserId(): Promise<string | null> {
   const session = await readSession();
   return session?.userId ?? null;
 }
+
+/**
+ * For Server Actions: returns the signed-in user's id, or redirects to the
+ * login page when the session has expired.
+ */
+export async function requireUserId(): Promise<string> {
+  const userId = await getSessionUserId();
+  if (!userId) redirect(LOGIN_PATH);
+  return userId;
+}

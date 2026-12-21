@@ -34,6 +34,16 @@
   --input: oklch(0.89 0.008 264);
   --ring: oklch(0.51 0.21 272);
   --sidebar: oklch(0.995 0.001 264);
+
+  /* Categorical palette (validated light steps; see src/config/category-palette.ts). */
+  --cat-blue: #257de0;
+  --cat-orange: #f47230;
+  --cat-aqua: #00b894;
+  --cat-yellow: #f2a600;
+  --cat-magenta: #ee7fac;
+  --cat-green: #008a17;
+  --cat-violet: #6a4ce2;
+  --cat-red: #ec4647;
 }
 
 .dark {
@@ -61,6 +71,16 @@
   --input: oklch(0.31 0.014 268);
   --ring: oklch(0.68 0.16 272);
   --sidebar: oklch(0.165 0.013 268);
+
+  /* Categorical palette (validated dark steps). */
+  --cat-blue: #338ced;
+  --cat-orange: #e76624;
+  --cat-aqua: #00a888;
+  --cat-yellow: #d28e05;
+  --cat-magenta: #e24d8b;
+  --cat-green: #0aac23;
+  --cat-violet: #9887ef;
+  --cat-red: #eb6263;
 }
 
 @theme inline {
@@ -96,6 +116,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
+  --color-cat-blue: var(--cat-blue);
+  --color-cat-orange: var(--cat-orange);
+  --color-cat-aqua: var(--cat-aqua);
+  --color-cat-yellow: var(--cat-yellow);
+  --color-cat-magenta: var(--cat-magenta);
+  --color-cat-green: var(--cat-green);
+  --color-cat-violet: var(--cat-violet);
+  --color-cat-red: var(--cat-red);
 
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-zoom-in: zoom-in 150ms ease-out;

@@ -45,3 +45,12 @@ export async function authenticateUser(email: string, password: string) {
 
   return user && passwordMatches ? { id: user.id } : null;
 }
+
+/** Updates the display name and preferred currency of an account. */
+export async function updateProfile(userId: string, input: { name: string; currency: string }) {
+  return db.user.update({
+    where: { id: userId },
+    data: { name: input.name, currency: input.currency },
+    select: { id: true, name: true, currency: true },
+  });
+}
