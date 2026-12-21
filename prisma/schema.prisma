@@ -1,0 +1,100 @@
+// Prisma schema for the personal finance dashboard.
+// Conventions:
+// - Monetary values are stored as integer minor units (cents) to avoid floating-point errors.
+// - Amounts are always positive; whether money comes in or goes out is given by `type`.
+// - Calendar dates (no time of day) use the PostgreSQL `date` type.
+// - Every user-owned row carries `userId` and is deleted together with its user.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(80)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String
+  /// ISO 4217 currency code used to format amounts.
+  currency     String   @default("USD") @db.Char(3)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("users")
+}
+
+model Category {
+  id        String          @id @default(cuid())
+  userId    String
+  name      String          @db.VarChar(40)
+  type      TransactionType
+  /// Key of a validated chart palette slot (e.g. "blue"); rendered per theme.
+  color     String          @db.VarChar(16)
+  /// Key of the icon shown next to the category.
+  icon      String          @db.VarChar(32)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budget       Budget?
+
+  @@unique([userId, type, name])
+  @@map("categories")
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  userId      String
+  categoryId  String
+  type        TransactionType
+  /// Positive amount in cents.
+  amountCents Int
+  description String          @db.VarChar(120)
+  notes       String?         @db.VarChar(500)
+  date        DateTime        @db.Date
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Categories that still have transactions cannot be deleted. NO ACTION (checked at the end
+  /// of the statement) rather than RESTRICT, so deleting a user can cascade through both tables.
+  category Category @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+
+  @@index([userId, date(sort: Desc)])
+  @@index([userId, type, date])
+  @@index([categoryId, date])
+  @@map("transactions")
+}
+
+/// A recurring monthly spending limit for one expense category.
+model Budget {
+  id             String   @id @default(cuid())
+  userId         String
+  categoryId     String   @unique
+  /// Monthly limit in cents.
+  amountCents    Int
+  /// Percentage of the limit at which a warning is raised (1-100).
+  alertThreshold Int      @default(80) @db.SmallInt
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("budgets")
+}

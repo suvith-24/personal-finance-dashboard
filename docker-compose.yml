@@ -1,0 +1,29 @@
+# Local development database.
+#   docker compose up -d      start PostgreSQL in the background
+#   docker compose down       stop it (data is kept in the named volume)
+#   docker compose down -v    stop it and delete all data
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: ledgerline_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: finance
+      POSTGRES_DB: finance_dashboard
+    ports:
+      # Host port 5434 avoids clashing with a locally installed PostgreSQL on 5432.
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the separate database used by the integration tests.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d finance_dashboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+    name: ledgerline_pgdata

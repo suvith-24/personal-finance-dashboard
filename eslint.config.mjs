@@ -15,6 +15,11 @@ const eslintConfig = defineConfig([
       "no-console": ["warn", { allow: ["warn", "error"] }],
     },
   },
+  {
+    // CLI scripts (seeding) report progress on stdout.
+    files: ["prisma/**/*.ts"],
+    rules: { "no-console": "off" },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
 ]);
 
