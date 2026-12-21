@@ -30,26 +30,39 @@ money goes, staying within monthly budgets and producing monthly reports. It is 
 
 ## Screenshots
 
-> **Placeholders.** Add images to [`docs/screenshots/`](docs/screenshots/README.md) using the
-> file names below, then uncomment the image lines in this section.
+All screenshots show the seeded demo account.
 
-| Screen                    | File                                    |
-| ------------------------- | --------------------------------------- |
-| Dashboard (light)         | `docs/screenshots/dashboard-light.png`  |
-| Dashboard (dark)          | `docs/screenshots/dashboard-dark.png`   |
-| Transactions with filters | `docs/screenshots/transactions.png`     |
-| Budgets and alerts        | `docs/screenshots/budgets.png`          |
-| Monthly report            | `docs/screenshots/reports.png`          |
-| Mobile dashboard          | `docs/screenshots/mobile-dashboard.png` |
+**Dashboard**: KPIs with trends, the 12-month income vs. expenses chart and spending by category.
 
-<!--
-![Dashboard in light mode](docs/screenshots/dashboard-light.png)
-![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
-![Transactions with filters](docs/screenshots/transactions.png)
-![Budgets and alerts](docs/screenshots/budgets.png)
-![Monthly report](docs/screenshots/reports.png)
-![Dashboard on a phone](docs/screenshots/mobile-dashboard.png)
--->
+![Ledgerline dashboard in light mode](docs/screenshots/dashboard-light.png)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Dark mode</b><br />
+      <img src="docs/screenshots/dashboard-dark.png" alt="Ledgerline dashboard in dark mode" />
+    </td>
+    <td width="50%" valign="top">
+      <b>Transactions</b>: this month's expenses, filtered<br />
+      <img src="docs/screenshots/transactions.png" alt="Transactions list filtered to this month's expenses" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Budgets</b>: limits, statuses and month-end forecasts<br />
+      <img src="docs/screenshots/budgets.png" alt="Budgets page with over-budget, near-limit and on-track categories" />
+    </td>
+    <td width="50%" valign="top">
+      <b>Monthly report</b>: summary, largest expenses and categories<br />
+      <img src="docs/screenshots/reports.png" alt="Monthly report comparing December with the same days of November" />
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <b>On a phone</b><br />
+  <img src="docs/screenshots/mobile-dashboard.png" alt="Ledgerline dashboard on a 375-pixel-wide phone screen" width="300" />
+</p>
 
 ## Features
 
