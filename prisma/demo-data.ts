@@ -5,6 +5,7 @@
  * Dates are generated relative to `today`, so the demo always shows recent activity.
  */
 import { type CategoryKind } from "../src/config/categories";
+import { DEMO_ACCOUNT } from "../src/config/demo";
 import { addMonths, daysInMonth, startOfMonth } from "../src/lib/dates";
 
 export type DemoTransaction = {
@@ -22,13 +23,7 @@ export type DemoBudget = {
   alertThreshold: number;
 };
 
-export const DEMO_USER = {
-  name: "Alex Morgan",
-  email: "demo@example.com",
-  /** Documented in the README; only ever used for the local demo account. */
-  password: "Demo1234!",
-  currency: "USD",
-} as const;
+export const DEMO_USER = DEMO_ACCOUNT;
 
 export const DEMO_BUDGETS: readonly DemoBudget[] = [
   { categoryName: "Groceries", amountCents: 60_000, alertThreshold: 80 },

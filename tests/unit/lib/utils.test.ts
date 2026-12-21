@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
 
 describe("cn", () => {
   it("joins truthy class names and drops falsy values", () => {
@@ -12,5 +12,16 @@ describe("cn", () => {
 
   it("supports conditional object syntax", () => {
     expect(cn("base", { active: true, disabled: false })).toBe("base active");
+  });
+});
+
+describe("getInitials", () => {
+  it.each([
+    ["Alex Morgan", "AM"],
+    ["  jamie   lee  rivera ", "JR"],
+    ["Prince", "P"],
+    ["", "?"],
+  ])("returns initials for %j", (name, expected) => {
+    expect(getInitials(name)).toBe(expected);
   });
 });

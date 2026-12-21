@@ -5,9 +5,9 @@
  *   npm run db:seed
  */
 import { PrismaClient } from "@prisma/client";
-import { hash } from "bcryptjs";
 import { DEFAULT_CATEGORIES } from "../src/config/categories";
 import { todayUtc } from "../src/lib/dates";
+import { hashPassword } from "../src/server/auth/password";
 import { DEMO_BUDGETS, DEMO_USER, createRandom, generateDemoTransactions } from "./demo-data";
 
 const prisma = new PrismaClient();
@@ -21,7 +21,7 @@ async function main() {
       name: DEMO_USER.name,
       email: DEMO_USER.email,
       currency: DEMO_USER.currency,
-      passwordHash: await hash(DEMO_USER.password, 12),
+      passwordHash: await hashPassword(DEMO_USER.password),
       categories: { createMany: { data: DEFAULT_CATEGORIES.map((category) => ({ ...category })) } },
     },
     include: { categories: true },
