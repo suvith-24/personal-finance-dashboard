@@ -36,15 +36,17 @@ type FormatOptions = {
   signDisplay?: "auto" | "always" | "exceptZero" | "never";
   /** Compact notation for chart axes, e.g. "$12.5K". */
   compact?: boolean;
+  /** Drop the minor units, e.g. "$1,235" (for axis ticks and rounded figures). */
+  wholeUnits?: boolean;
 };
 
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
 function getFormatter(
   currency: string,
-  { locale = "en-US", signDisplay = "auto", compact = false }: FormatOptions,
+  { locale = "en-US", signDisplay = "auto", compact = false, wholeUnits = false }: FormatOptions,
 ) {
-  const key = `${locale}|${currency}|${signDisplay}|${compact}`;
+  const key = `${locale}|${currency}|${signDisplay}|${compact}|${wholeUnits}`;
   let formatter = formatterCache.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat(locale, {
@@ -52,8 +54,8 @@ function getFormatter(
       currency,
       signDisplay,
       notation: compact ? "compact" : "standard",
-      maximumFractionDigits: compact ? 1 : 2,
-      minimumFractionDigits: compact ? 0 : 2,
+      maximumFractionDigits: wholeUnits ? 0 : compact ? 1 : 2,
+      minimumFractionDigits: wholeUnits || compact ? 0 : 2,
     });
     formatterCache.set(key, formatter);
   }

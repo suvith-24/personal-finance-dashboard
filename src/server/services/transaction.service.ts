@@ -182,3 +182,17 @@ export async function deleteTransaction(userId: string, transactionId: string): 
   const { count } = await db.transaction.deleteMany({ where: { id: transactionId, userId } });
   if (count === 0) throw new NotFoundError("That transaction no longer exists.");
 }
+
+/** The user's latest transactions, newest first. */
+export async function listRecentTransactions(
+  userId: string,
+  limit = 6,
+): Promise<TransactionListItem[]> {
+  const rows = await db.transaction.findMany({
+    where: { userId },
+    select: listSelect,
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+    take: limit,
+  });
+  return rows.map(toListItem);
+}

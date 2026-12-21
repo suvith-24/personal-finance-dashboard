@@ -44,6 +44,12 @@
   --cat-green: #008a17;
   --cat-violet: #6a4ce2;
   --cat-red: #ec4647;
+
+  /* Chart roles: income and expenses keep the same hue on every chart. */
+  --chart-income: var(--cat-blue);
+  --chart-expense: var(--cat-orange);
+  --chart-grid: oklch(0.93 0.004 264);
+  --chart-axis: oklch(0.8 0.006 264);
 }
 
 .dark {
@@ -81,6 +87,11 @@
   --cat-green: #0aac23;
   --cat-violet: #9887ef;
   --cat-red: #eb6263;
+
+  --chart-income: var(--cat-blue);
+  --chart-expense: var(--cat-orange);
+  --chart-grid: oklch(0.25 0.012 268);
+  --chart-axis: oklch(0.36 0.012 268);
 }
 
 @theme inline {
@@ -124,6 +135,10 @@
   --color-cat-green: var(--cat-green);
   --color-cat-violet: var(--cat-violet);
   --color-cat-red: var(--cat-red);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
 
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-zoom-in: zoom-in 150ms ease-out;

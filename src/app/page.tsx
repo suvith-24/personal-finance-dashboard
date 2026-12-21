@@ -157,13 +157,13 @@ function ProductPreview() {
     >
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: "Income", value: "$6,420", tone: "text-success" },
-          { label: "Expenses", value: "$4,180", tone: "text-destructive" },
-          { label: "Saved", value: "34.9%", tone: "text-primary" },
+          { label: "Income", value: "$6,420" },
+          { label: "Expenses", value: "$4,180" },
+          { label: "Saved", value: "34.9%" },
         ].map((kpi) => (
           <div key={kpi.label} className="rounded-lg border bg-background/60 p-3">
             <p className="text-xs text-muted-foreground">{kpi.label}</p>
-            <p className={`mt-1 text-lg font-semibold tabular-nums ${kpi.tone}`}>{kpi.value}</p>
+            <p className="mt-1 text-lg font-semibold">{kpi.value}</p>
           </div>
         ))}
       </div>
@@ -174,13 +174,13 @@ function ProductPreview() {
         </div>
         <div className="mt-4 flex h-40 items-end gap-3">
           {previewBars.map((bar, index) => (
-            <div key={index} className="flex h-full flex-1 items-end gap-1">
+            <div key={index} className="flex h-full flex-1 items-end justify-center gap-[2px]">
               <div
-                className="flex-1 rounded-t-sm bg-success/80"
+                className="w-[min(40%,18px)] rounded-t-[4px] bg-chart-income"
                 style={{ height: `${bar.income}%` }}
               />
               <div
-                className="flex-1 rounded-t-sm bg-destructive/70"
+                className="w-[min(40%,18px)] rounded-t-[4px] bg-chart-expense"
                 style={{ height: `${bar.expense}%` }}
               />
             </div>

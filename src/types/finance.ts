@@ -39,3 +39,51 @@ export type TransactionPage = {
   /** Sums over every transaction matching the filters, not just the current page. */
   totals: { incomeCents: number; expenseCents: number };
 };
+
+export type MonthlyTotals = {
+  month: string;
+  incomeCents: number;
+  expenseCents: number;
+  transactionCount: number;
+};
+
+export type PeriodSummary = {
+  label: string;
+  incomeCents: number;
+  expenseCents: number;
+  transactionCount: number;
+};
+
+export type CategorySpending =
+  | {
+      kind: "category";
+      categoryId: string;
+      name: string;
+      color: CategoryOption["color"];
+      icon: CategoryOption["icon"];
+      amountCents: number;
+      transactionCount: number;
+      share: number;
+    }
+  | {
+      kind: "other";
+      categoryId: "other";
+      categoryCount: number;
+      amountCents: number;
+      transactionCount: number;
+      share: number;
+    };
+
+export type DashboardData = {
+  /** The selected month, `YYYY-MM`. */
+  month: string;
+  /** Whether the selected month is still in progress. */
+  partial: boolean;
+  /** Twelve months ending with the selected month, oldest first. */
+  monthly: MonthlyTotals[];
+  current: PeriodSummary;
+  previous: PeriodSummary;
+  /** Expense categories of the selected month, largest first, tail folded into "Other". */
+  spending: CategorySpending[];
+  recent: TransactionListItem[];
+};

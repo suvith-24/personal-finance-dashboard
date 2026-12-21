@@ -86,3 +86,10 @@ describe("percentageOf", () => {
     expect(percentageOf(5, 0)).toBeNull();
   });
 });
+
+describe("formatCurrency with whole units", () => {
+  it("drops the minor units", () => {
+    expect(formatCurrency(123456, "USD", { wholeUnits: true })).toBe("$1,235");
+    expect(formatCurrency(800000, "USD", { wholeUnits: true })).toBe("$8,000");
+  });
+});
