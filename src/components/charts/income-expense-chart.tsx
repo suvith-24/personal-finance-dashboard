@@ -4,8 +4,6 @@ import { formatCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { type MonthlyTotals } from "@/types/finance";
 
-const PLOT_HEIGHT = 224;
-
 type IncomeExpenseChartProps = {
   data: MonthlyTotals[];
   currency: string;
@@ -28,7 +26,8 @@ function monthParts(month: string) {
 /**
  * Grouped columns of monthly income (series 1, blue) and expenses (series 2,
  * orange). Built from plain HTML so it renders on the server and resizes with
- * its container. Each month is a focusable band with a tooltip listing both
+ * its container: the plot is at least 14rem tall and grows to fill a taller
+ * card. Each month is a focusable band with a tooltip listing both
  * series, so readers aim at a month rather than at a thin bar.
  */
 export function IncomeExpenseChart({ data, currency, highlightMonth }: IncomeExpenseChartProps) {
@@ -41,13 +40,9 @@ export function IncomeExpenseChart({ data, currency, highlightMonth }: IncomeExp
   const percent = (value: number) => (value / scale.max) * 100;
 
   return (
-    <div className="flex gap-3">
+    <div className="grid flex-1 grid-cols-[3rem_minmax(0,1fr)] grid-rows-[minmax(14rem,1fr)_auto] gap-x-3">
       {/* Y axis */}
-      <div
-        className="relative w-12 shrink-0 text-right"
-        style={{ height: PLOT_HEIGHT }}
-        aria-hidden="true"
-      >
+      <div className="relative text-right" aria-hidden="true">
         {scale.ticks.map((tick) => (
           <span
             key={tick}
@@ -59,97 +54,95 @@ export function IncomeExpenseChart({ data, currency, highlightMonth }: IncomeExp
         ))}
       </div>
 
-      <div className="min-w-0 flex-1">
-        <div className="relative" style={{ height: PLOT_HEIGHT }}>
-          {/* Gridlines: solid hairlines; the baseline one step darker. */}
-          {scale.ticks.map((tick) => (
-            <div
-              key={tick}
-              aria-hidden="true"
-              className={cn(
-                "absolute inset-x-0 border-t",
-                tick === 0 ? "border-chart-axis" : "border-chart-grid",
-              )}
-              style={{ bottom: `${percent(tick)}%` }}
-            />
-          ))}
+      <div className="relative">
+        {/* Gridlines: solid hairlines; the baseline one step darker. */}
+        {scale.ticks.map((tick) => (
+          <div
+            key={tick}
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-x-0 border-t",
+              tick === 0 ? "border-chart-axis" : "border-chart-grid",
+            )}
+            style={{ bottom: `${percent(tick)}%` }}
+          />
+        ))}
 
-          <ol className="absolute inset-0 flex" aria-label="Income and expenses by month">
-            {data.map((point, index) => {
-              const label = formatMonthLabel(point.month, "long");
-              const net = point.incomeCents - point.expenseCents;
-              // Beside the hovered month, on the side with more room, inside the plot.
-              const side = index < data.length / 2 ? "left-full ml-2" : "right-full mr-2";
-              return (
-                <li
-                  key={point.month}
-                  tabIndex={0}
-                  aria-label={`${label}: income ${formatCurrency(point.incomeCents, currency)}, expenses ${formatCurrency(point.expenseCents, currency)}, net ${formatCurrency(net, currency)}`}
-                  className="group relative flex flex-1 cursor-default items-end justify-center gap-[2px] rounded-t-md outline-none hover:bg-muted/60 focus:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Bar
-                    value={point.incomeCents}
-                    percent={percent(point.incomeCents)}
-                    className="bg-chart-income"
-                  />
-                  <Bar
-                    value={point.expenseCents}
-                    percent={percent(point.expenseCents)}
-                    className="bg-chart-expense"
-                  />
-
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute top-2 z-20 hidden w-48 rounded-lg border bg-popover p-3 text-xs text-popover-foreground shadow-lg group-hover:block group-focus:block",
-                      side,
-                    )}
-                  >
-                    <p className="mb-2 text-muted-foreground">{label}</p>
-                    <TooltipRow
-                      keyClassName="bg-chart-income"
-                      value={formatCurrency(point.incomeCents, currency)}
-                      label="Income"
-                    />
-                    <TooltipRow
-                      keyClassName="bg-chart-expense"
-                      value={formatCurrency(point.expenseCents, currency)}
-                      label="Expenses"
-                    />
-                    <div className="mt-2 flex items-baseline justify-between gap-3 border-t pt-2">
-                      <span className="font-semibold tabular-nums">
-                        {formatCurrency(net, currency, { signDisplay: "exceptZero" })}
-                      </span>
-                      <span className="text-muted-foreground">Net</span>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        {/* X axis */}
-        <div className="mt-2 flex" aria-hidden="true">
+        <ol className="absolute inset-0 flex" aria-label="Income and expenses by month">
           {data.map((point, index) => {
-            const parts = monthParts(point.month);
-            const highlighted = point.month === highlightMonth;
-            const showYear = index === 0 || parts.isJanuary;
+            const label = formatMonthLabel(point.month, "long");
+            const net = point.incomeCents - point.expenseCents;
+            // Beside the hovered month, on the side with more room, inside the plot.
+            const side = index < data.length / 2 ? "left-full ml-2" : "right-full mr-2";
             return (
-              <div
+              <li
                 key={point.month}
-                className={cn(
-                  "flex-1 text-center text-[11px] leading-tight text-muted-foreground",
-                  highlighted && "font-semibold text-foreground",
-                )}
+                tabIndex={0}
+                aria-label={`${label}: income ${formatCurrency(point.incomeCents, currency)}, expenses ${formatCurrency(point.expenseCents, currency)}, net ${formatCurrency(net, currency)}`}
+                className="group relative flex flex-1 cursor-default items-end justify-center gap-[2px] rounded-t-md outline-none hover:bg-muted/60 focus:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="sm:hidden">{parts.narrow}</span>
-                <span className="hidden sm:inline">{parts.short}</span>
-                <span className="block h-3.5 text-[10px]">{showYear ? parts.year : ""}</span>
-              </div>
+                <Bar
+                  value={point.incomeCents}
+                  percent={percent(point.incomeCents)}
+                  className="bg-chart-income"
+                />
+                <Bar
+                  value={point.expenseCents}
+                  percent={percent(point.expenseCents)}
+                  className="bg-chart-expense"
+                />
+
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute top-2 z-20 hidden w-48 rounded-lg border bg-popover p-3 text-xs text-popover-foreground shadow-lg group-hover:block group-focus:block",
+                    side,
+                  )}
+                >
+                  <p className="mb-2 text-muted-foreground">{label}</p>
+                  <TooltipRow
+                    keyClassName="bg-chart-income"
+                    value={formatCurrency(point.incomeCents, currency)}
+                    label="Income"
+                  />
+                  <TooltipRow
+                    keyClassName="bg-chart-expense"
+                    value={formatCurrency(point.expenseCents, currency)}
+                    label="Expenses"
+                  />
+                  <div className="mt-2 flex items-baseline justify-between gap-3 border-t pt-2">
+                    <span className="font-semibold tabular-nums">
+                      {formatCurrency(net, currency, { signDisplay: "exceptZero" })}
+                    </span>
+                    <span className="text-muted-foreground">Net</span>
+                  </div>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
+      </div>
+
+      {/* X axis */}
+      <div className="col-start-2 mt-2 flex" aria-hidden="true">
+        {data.map((point, index) => {
+          const parts = monthParts(point.month);
+          const highlighted = point.month === highlightMonth;
+          const showYear = index === 0 || parts.isJanuary;
+          return (
+            <div
+              key={point.month}
+              className={cn(
+                "flex-1 text-center text-[11px] leading-tight text-muted-foreground",
+                highlighted && "font-semibold text-foreground",
+              )}
+            >
+              <span className="sm:hidden">{parts.narrow}</span>
+              <span className="hidden sm:inline">{parts.short}</span>
+              <span className="block h-3.5 text-[10px]">{showYear ? parts.year : ""}</span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

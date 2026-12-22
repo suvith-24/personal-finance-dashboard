@@ -62,7 +62,8 @@ export function ChartCard({
         {view === "chart" && legend ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">{legend}</div>
         ) : null}
-        <div className="flex-1">{view === "chart" ? chart : table}</div>
+        {/* A flex column, so a chart can grow when the card is stretched by its row. */}
+        <div className="flex flex-1 flex-col">{view === "chart" ? chart : table}</div>
         {footer}
       </CardContent>
     </Card>
