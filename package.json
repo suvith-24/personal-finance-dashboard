@@ -70,5 +70,11 @@
     "typescript": "^5",
     "vite": "~6.4.6",
     "vitest": "~4.1.12"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.6",
+      "deepmerge-ts": "^8.0.3"
+    }
   }
 }
