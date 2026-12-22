@@ -149,7 +149,7 @@ All screenshots show the seeded demo account.
 
 ### Prerequisites
 
-- **Node.js 20.9 or later** (see `.nvmrc`) and npm
+- **Node.js 24 LTS** (see `.nvmrc`; 22.12 is the minimum) and npm
 - **Docker**, for the bundled PostgreSQL. Any PostgreSQL 15+ server also works (see below).
 
 ### 1. Clone and install
