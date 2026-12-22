@@ -2,6 +2,7 @@
   "name": "personal-finance-dashboard",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Personal finance and expense analytics dashboard built with Next.js, TypeScript, Tailwind CSS, Prisma and PostgreSQL.",
   "engines": {
     "node": ">=20.9.0"

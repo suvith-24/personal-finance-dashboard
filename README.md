@@ -27,6 +27,7 @@ money goes, staying within monthly budgets and producing monthly reports. It is 
 - [Architecture](#architecture)
 - [Security](#security)
 - [Deployment](#deployment)
+- [License](#license)
 
 ## Screenshots
 
@@ -351,3 +352,7 @@ Before running several instances, keep in mind:
   functions, back it with a shared store such as Redis.
 - A Content Security Policy is not set by default, because Next.js inline scripts need a
   nonce-based policy configured for each deployment.
+
+## License
+
+Released under the [MIT License](LICENSE).
